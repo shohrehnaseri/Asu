@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آسو — ارزیابی بلوغ مدیریت پروژه (PMMM)</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/vazirmatn/33.0.3/Vazirmatn-font-face.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#16232E; --ink-soft:#3D4F5C; --paper:#F4F6F5; --card:#FFFFFF;
+    --turq:#1B7F79; --turq-deep:#0F5C57; --turq-pale:#E3F0EF;
+    --saffron:#C99027; --line:#DDE4E2; --danger:#B4552D;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--paper);color:var(--ink);line-height:1.8}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 20px 80px}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 22px;border-bottom:2px solid var(--ink);flex-wrap:wrap;gap:8px}
+  .logo{display:flex;align-items:baseline;gap:10px}
+  .logo b{font-size:26px}
+  .logo span{font-size:12px;color:var(--ink-soft)}
+  .tag{font-size:11px;background:var(--turq-pale);color:var(--turq-deep);padding:3px 10px;border-radius:20px;font-weight:600}
+  h1{font-size:28px;font-weight:800;margin:30px 0 8px}
+  .sub{color:var(--ink-soft);font-size:15px;max-width:64ch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;margin-top:22px}
+  label{font-size:13px;font-weight:600;display:block;margin-bottom:6px;color:var(--ink-soft)}
+  input[type=text]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  input[type=text]:focus{outline:2px solid var(--turq);border-color:var(--turq)}
+  .btn{display:inline-block;background:var(--turq);color:#fff;border:none;border-radius:10px;padding:13px 30px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .15s}
+  .btn:hover{background:var(--turq-deep)}
+  .btn:focus-visible{outline:3px solid var(--saffron)}
+  .btn.ghost{background:transparent;color:var(--turq-deep);border:1.5px solid var(--turq)}
+  .btn.ghost:hover{background:var(--turq-pale)}
+  .hidden{display:none}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 4px}
+  .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font:inherit;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .12s}
+  .tabs button:hover{border-color:var(--turq);color:var(--turq-deep)}
+  .tabs button.active{background:var(--turq);border-color:var(--turq);color:#fff}
+  .tabs button.done:not(.active){border-color:var(--saffron);color:var(--ink)}
+  .tabs button.done:not(.active)::after{content:" ✓";color:var(--saffron);font-weight:800}
+  .tabs button:focus-visible{outline:3px solid var(--saffron)}
+  .pbar{height:8px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:14px 0 4px}
+  .pbar div{height:100%;background:var(--saffron);transition:width .2s}
+  .crumbs{font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .lvl-chip{font-size:10.5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1px 9px;color:var(--ink-soft);font-weight:600;white-space:nowrap}
+  .q{padding:18px 0;border-bottom:1px dashed var(--line)}
+  .q:last-child{border-bottom:none}
+  .q .qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .q p{font-weight:600;font-size:14.5px;flex:1}
+  .likert{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media(max-width:620px){.likert{grid-template-columns:repeat(2,1fr)}}
+  .likert button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:9px 4px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink-soft);transition:all .12s}
+  .likert button:hover{border-color:var(--turq)}
+  .likert button.sel{background:var(--turq);border-color:var(--turq);color:#fff;font-weight:700}
+  .likert button:focus-visible{outline:3px solid var(--saffron)}
+  .ev-toggle{margin-top:8px;background:none;border:none;font:inherit;font-size:11.5px;font-weight:600;color:var(--turq-deep);cursor:pointer;padding:2px 0}
+  .ev-toggle:hover{text-decoration:underline}
+  .ev-toggle.has-ev::before{content:"● ";color:var(--saffron)}
+  .ev-box{width:100%;margin-top:6px;padding:9px 12px;border:1.5px dashed var(--line);border-radius:9px;font:inherit;font-size:12.5px;background:var(--paper);resize:vertical;min-height:54px}
+  .ev-box:focus{outline:2px solid var(--turq);border-color:var(--turq)}
+  .ev-item{font-size:12.5px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .ev-item b{display:block;font-size:12px;color:var(--ink-soft)}
+  .subhead{font-size:14px;font-weight:800;color:var(--turq-deep);margin:22px 0 2px;padding-top:8px}
+  .navrow{display:flex;justify-content:space-between;margin-top:26px;gap:12px}
+  .seal{width:170px;height:170px;border-radius:50%;border:5px solid var(--turq);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;background:var(--turq-pale);position:relative}
+  .seal::after{content:"";position:absolute;inset:8px;border-radius:50%;border:1.5px dashed var(--turq)}
+  .seal b{font-size:56px;color:var(--turq-deep);line-height:1}
+  .seal span{font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .lvl-name{text-align:center;font-size:19px;font-weight:800;margin-top:14px;color:var(--turq-deep)}
+  .lvl-note{text-align:center;font-size:12.5px;color:var(--ink-soft);margin-top:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr}}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px}
+  .bar-row .nm{width:150px;font-weight:600}
+  .bar-track{flex:1;height:12px;background:var(--paper);border-radius:8px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--turq);border-radius:8px}
+  .bar-fill.low{background:var(--danger)}
+  .bar-fill.gold{background:var(--saffron)}
+  .bar-row .val{width:44px;font-weight:700;text-align:left}
+  h3.sec{font-size:16px;font-weight:800;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+  ul.list{padding-right:20px;font-size:13.5px}
+  ul.list li{margin:7px 0}
+  .rec{background:var(--paper);border-right:4px solid var(--saffron);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:13.5px}
+  .rec b{display:block;margin-bottom:2px}
+  .rec .pri{font-size:11px;color:#fff;background:var(--saffron);border-radius:12px;padding:1px 10px;font-weight:700;margin-inline-start:8px}
+  footer.note{margin-top:36px;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:14px}
+  @media print{.no-print{display:none!important}body{background:#fff}.card{border:none;padding:10px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><b>آسو</b><span>ارزیابی بلوغ مدیریت پروژه — مدل PMMM</span></div>
+    <span class="tag">۸۰ پرسش · ۱۴ حوزه · ۵ سطح بلوغ</span>
+  </header>
+
+  <section id="scr-start">
+    <h1>ارزیابی بلوغ مدیریت پروژه سازمان</h1>
+    <p class="sub">این ارزیابی بر پایه مدل بلوغ پنج‌سطحی (استانداردسازی، اندازه‌گیری، کنترل، بهبود مستمر) به‌همراه سنجش توانمندسازهای سازمانی انجام می‌شود. پاسخ‌ها میزان استقرار واقعی هر تمرین در سازمان شماست.</p>
+    <div class="card">
+      <label for="org">نام سازمان / زیرمجموعه</label>
+      <input type="text" id="org" placeholder="مثال: شرکت توسعه فناوری الف">
+      <div style="margin-top:18px"><button class="btn" onclick="startAssessment()">شروع ارزیابی</button></div>
+    </div>
+  </section>
+
+  <section id="scr-quiz" class="hidden">
+    <h1 id="quiz-title"></h1>
+    <div class="tabs no-print" id="tabs" role="tablist" aria-label="حوزه‌های ارزیابی"></div>
+    <div class="pbar"><div id="pfill" style="width:0%"></div></div>
+    <div class="crumbs"><span id="crumb-right"></span><span id="crumb-left"></span></div>
+    <div class="card">
+      <div id="questions"></div>
+      <div class="navrow no-print">
+        <button class="btn ghost" id="btn-prev" onclick="prevPage()">حوزه قبلی</button>
+        <button class="btn" id="btn-next" onclick="nextPage()">حوزه بعدی</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-report" class="hidden">
+    <h1>گزارش مدیریتی ارزیابی بلوغ مدیریت پروژه</h1>
+    <p class="sub" id="rep-meta"></p>
+    <div class="card" style="text-align:center">
+      <div class="seal"><span>بلوغ کلی OPM3</span><b id="rep-level">-</b><span id="rep-seal-sub">درصد</span></div>
+      <div class="lvl-name" id="rep-level-name"></div>
+      <div class="lvl-note" id="rep-level-note"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3 class="sec">نیمرخ حوزه‌های فرآیندی</h3><canvas id="radar" height="280"></canvas></div>
+      <div class="card">
+        <h3 class="sec">چرخه بهبود SMCI (OPM3)</h3><div id="rep-levels"></div>
+        <h3 class="sec" style="margin-top:20px">توانمندسازهای سازمانی (OE)</h3><div id="rep-org"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3 class="sec">نقاط قوت</h3><ul class="list" id="rep-strengths"></ul></div>
+      <div class="card"><h3 class="sec">شکاف‌های اصلی</h3><ul class="list" id="rep-gaps"></ul></div>
+    </div>
+    <div class="card">
+      <h3 class="sec">نقشه راه بهبود پیشنهادی</h3>
+      <p class="sub" style="font-size:12.5px;margin-bottom:8px" id="rec-intro"></p>
+      <div id="rep-recs"></div>
+    </div>
+    <div class="card" id="ev-card" style="display:none">
+      <h3 class="sec">پیوست: شواهد ثبت‌شده</h3>
+      <p class="sub" style="font-size:12px;margin-bottom:6px" id="ev-count"></p>
+      <div id="ev-list"></div>
+    </div>
+    <div class="navrow no-print">
+      <button class="btn ghost" onclick="location.reload()">ارزیابی جدید</button>
+      <button class="btn" onclick="window.print()">چاپ / ذخیره PDF</button>
+    </div>
+    <footer class="note">این گزارش بر مبنای رویکرد OPM3 تولید شده است: بلوغ به‌صورت درصد پیوسته‌ای از بهترین‌تمرین‌های محقق‌شده گزارش می‌شود و مرحله جاری در چرخه بهبود SMCI (استانداردسازی ← اندازه‌گیری ← کنترل ← بهبود مستمر) زمانی «تثبیت‌شده» تلقی می‌گردد که امتیاز آن مرحله از آستانه ۷۵٪ عبور کند و مراحل پیشین نیز تثبیت شده باشند. پاسخ‌ها خوداظهاری است؛ پرسش‌های دارای شواهد ثبت‌شده از اتکاپذیری بالاتری برخوردارند و برای اعتباربخشی کامل، بازبینی شواهد توسط ارزیاب معتمد توصیه می‌شود.</footer>
+  </section>
+</div>
+
+<script>
+const BANK = [{"q": "‏آیا در سازمان شما سندی وجود دارد که به طور رسمی ورود پروژه جدید به سازمان را اعلام و ضمن اطلاع‌رسانی در مورد مشخصات پروژه، الزامات و محدودیت‌های موجود و نقش عوامل دست اندرکار پروژه را تعیین و ابلاغ نماید؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعمل مشخصی برای تحویل نهایی و خاتمه پروژه وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما نظام و رویه مشخصی برای نظارت و کنترل عملکرد پروژه‌ها و انطباق آن با برنامه‌ها وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعمل مشخصی برای کنترل و مدیریت تغییرات پروژه وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما سوابق مربوط به تغییرات پروژه‌ها بر اساس رویه مشخصی ثبت می‌شود؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما در آغاز پروژه، برنامه‌ریزی جامع و یکپارچه‌ای بر روی ابعاد مختلف پروژه توسط تیم پروژه انجام می‌شود؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا اطلاعات عملکردی پروژه‌ها (مانند گزارش‌های پیشرفت کار، تحلیل‌ها و غیره) بر اساس رویه مشخصی ثبت می‌گردد؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما نظارت و کنترل در طول مراحل مختلف چرخه حیات پروژه‌ها، انجام می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما کمیته‌ای برای بررسی و ارزیابی ابعاد مختلف تغییرات پروژه و تصویب آن‌ها وجود دارد؟", "lvl": 4, "lvlName": "کنترل", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما برنامه‌های مدیریت پروژه (زمان‌بندی، هزینه، محدوده و غیره) در بخش‌های مختلف به‌روزرسانی می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "حاکمیت پروژه", "org": false}, {"q": "آیا برای پروژه‌های مهم، خاتمه رسمی و ثبت نتیجه نهایی (شامل تحلیل دستیابی به اهداف راهبردی پروژه) انجام می‌شود؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما اطلاعات مربوط به خاتمه پروژه‌ها ثبت و به عنوان درس آموخته‌ها مورد استفاده پروژه‌های آتی قرار می‌گیرد؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "حاکمیت پروژه", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعملی برای برنامه‌ریزی هزینه‌ها و درآمدهای پروژه وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت هزینه", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعملی برای تخصیص بودجه و کنترل هزینه‌های پروژه وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت هزینه", "org": false}, {"q": "‏آیا در سازمان شما انحراف هزینه‌ها و درآمدهای پروژه (مقایسه برنامه با ارقام واقعی) به صورت مستمر اندازه‌گیری و ثبت می‌شود؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت هزینه", "org": false}, {"q": "‏آیا در سازمان شما اتصال میان سیستم مالی و حسابداری به سیستم مدیریت پروژه وجود دارد؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت هزینه", "org": false}, {"q": "‏آیا در سازمان شما از تکنیک ارزش کسب شده برای تحلیل هزینه‌های پروژه استفاده می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت هزینه", "org": false}, {"q": "آیا در سازمان شما برنامه‌های هزینه و درآمد در طول پروژه و با توجه به تغییرات به صورت مستمر بروزرسانی می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت هزینه", "org": false}, {"q": "‏آیا در سازمان شما نحوه مدیریت هزینه‌های پروژه تحلیل و به عنوان درس آموخته‌ها مورد استفاده پروژه‌های آتی قرار می‌گیرد؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت هزینه", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعملی برای تنظیم برنامه زمان‌بندی پروژه و بروز‌رسانی آن وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت زمان", "org": false}, {"q": "‏آیا در سازمان شما فعالیت‌ها و مایلستون‌های کلیدی پروژه، قبل از تنظیم زمان‌بندی، شناسایی و لیست می‌شوند؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت زمان", "org": false}, {"q": "‏آیا در سازمان شما برای تهیه برنامه زمان‌بندی از نرم‌افزارهای کنترل پروژه استفاده می‌شود؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت زمان", "org": false}, {"q": "‏آیا در سازمان شما تاخیرات و مغایرت‌های زمانی پیشرفت کار، پایش، تحلیل و گزارش می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت زمان", "org": false}, {"q": "آیا در سازمان شما برنامه‌های زمان‌بندی در طول پروژه و با توجه به تغییرات به صورت مستمر بروزرسانی می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت زمان", "org": false}, {"q": "آیا در سازمان شما برای مدیریت و کنترل زمان‌بندی پروژه‌ها از ابزارهای تخصصی این حوزه استفاده می‌کند؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت زمان", "org": false}, {"q": "‏آیا در سازمان شما نحوه مدیریت زمان‌بندی پروژه تحلیل و به عنوان درس آموخته‌ها مورد استفاده پروژه‌های آتی قرار می‌گیرد؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت زمان", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعملی براي تعریف محدوده کار پروژه، به کمک بیانیه محدوده (شامل ساختار شکست کار، لیست اقلام قابل تحویل، الزامات و محدودیت‌ها) وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت محدوده", "org": false}, {"q": "آیا در سازمان شما در ابتدای پروژه لیست الزامات و محدودیت‌ها در خصوص هر یک از اقلام قابل تحویل جهت کنترل کیفیت و اعتبارسنجی تدوین می‌شود؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت محدوده", "org": false}, {"q": "آیا در سازمان شما الزامات و خواسته‌های ذی‌نفعان به صورت ساختاریافته استخراج و ثبت می‌شود؟ (لیست پیگیری سراسری)", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت محدوده", "org": false}, {"q": "‏آیا در سازمان شما اعتبارسنجی محدوده کار و تعیین معیارهای پذیرش اقلام تحویلی در راستای کنترل کیفیت پروژه انجام می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت محدوده", "org": false}, {"q": "‏آیا در سازمان شما الزامات و تعهدات قراردادی از قراردادها استخراج و اجرای آن‌ها کنترل می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت محدوده", "org": false}, {"q": "‏آیا در سازمان شما الزامات ذی‌نفعان کلیدی پروژه، به صورت مستمر مستند و مدیریت می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت محدوده", "org": false}, {"q": "‏آیا در سازمان شما نحوه مدیریت محدوده پروژه تحلیل و به عنوان درس آموخته‌ها مورد استفاده پروژه‌های آتی قرار می‌گیرد؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت محدوده", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعملی برای مدیریت ریسک پروژه وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت ریسک", "org": false}, {"q": "‏آیا در سازمان شما، ثبت ریسک‌های شناسایی شده پروژه و مشخصات آن‌ها و همچنین بروزرسانی مستمر لیست ریسک‌ها انجام می‌شود؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ریسک", "org": false}, {"q": "‏آیا در سازمان شما \"ارزیابی احتمال و اثر\" برای تحلیل و طبقه‌بندی ریسک‌ها انجام می‌شود؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ریسک", "org": false}, {"q": "‏آیا وضعیت ریسک‌های پروژه به صورت مستمر پیگیری می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت ریسک", "org": false}, {"q": "‏آیا برای واکنش به ریسک‌های مهم پروژه اقدامات و فعالیت‌های مشخصی صورت می‌پذیرد؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت ریسک", "org": false}, {"q": "‏آیا در سازمان شما از نرم‌افزار مخصوصی برای تحلیل ریسک‌های پروژه استفاده می‌شود؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت ریسک", "org": false}, {"q": "آیا در سازمان شما در پایان پروژه از لیست تکمیل شده (شامل نتایج برنامه‌های پاسخ به ریسک) در قالب درس‌آموخته‌های پروژه‌های آتی بایگانی و استفاده می‌شود؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت ریسک", "org": false}, {"q": "‏آیا در سازمان شما میزان احتمال رسیدن به اهداف زمانی و هزینه‌ای پروژه محاسبه می‌شود؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت ریسک", "org": false}, {"q": "‏آیا در سازمان شما \"چارت سازمانی کلان و تفصیلی\" و \"شرح وظایف و مسئولیت‌ها\" برای تیم پروژه، تنظیم و ابلاغ می‌شود؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت منابع", "org": false}, {"q": "‏آیا در سازمان شما، شرایط احراز شغل برای \"مدیر پروژه\" و پرسنل کلیدی تیم پروژه، تعریف شده و بر مبنای این شرایط، انتخاب و انتصاب صورت می‌گیرد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت منابع", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعملی برای جذب، تخصیص و جابجایی نیرو برای پروژه‌های مختلف سازمان، وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت منابع", "org": false}, {"q": "‏آیا در سازمان شما سیستمی برای ارزیابی عملکرد تیم پروژه وجود دارد؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت منابع", "org": false}, {"q": "‏آیا مدیران و مسئولین پروژه‌ها آموزش‌های لازم (مدیریتی و فنی) برای ایفای نقش و مسئولیت‌های خود را دیده‌اند؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت منابع", "org": false}, {"q": "‏آیا در سازمان شما، پیگیری اجرای مفاد جلسات هماهنگی پروژه و تعهدات تیم، به صورت اثربخش و مفید انجام می‌پذیرد؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت منابع", "org": false}, {"q": "‏آیا در سازمان شما نحوه مدیریت تیم پروژه تحلیل و به عنوان درس آموخته‌ها مورد استفاده پروژه‌های آتی قرار می‌گیرد؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت منابع", "org": false}, {"q": "‏آیا در سازمان شما رویه‌ها و دستورالعمل‌های خاصی برای مدیریت قراردادها وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت تدارکات", "org": false}, {"q": "‏آیا در سازمان شما بانک اطلاعاتی به روز شده از تأمین‌کنندگان و پیمانکاران وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت تدارکات", "org": false}, {"q": "‏آیا در سازمان شما، برون سپاری‌ها با توجه به برنامه‌ها و ملاک‌های از پیش تعریف شده انجام می‌پذیرد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت تدارکات", "org": false}, {"q": "‏آیا در سازمان شما رویه‌ای براي ارزیابی و انتخاب پیمانکاران وجود دارد؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت تدارکات", "org": false}, {"q": "‏آیا در سازمان شما، اعمال مدیریت و کنترل موثر بر پیمانکاران و قراردادهای فرعی (از تمامی جوانب، محدوده کار، هزینه‌ها، کیفیت، زمان‌بندی و پیشرفت و ...) صورت می‌پذیرد؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت تدارکات", "org": false}, {"q": "‏آیا در سازمان شما سیستمی برای مستندسازی و ثبت درس آموخته‌ها برای بهینه‌سازی قراردادها وجود دارد؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت تدارکات", "org": false}, {"q": "آیا در سازمان شما تعاریف داده‌ای کلیدی مانند پیشرفت، تأخیر، وضعیت بحرانی، توقف و خاتمه مشخص است؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت ارتباطات", "org": false}, {"q": "آیا برای پروژه‌ها منبع رسمی داده یا مخزن معتبر اطلاعات پروژه وجود دارد؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ارتباطات", "org": false}, {"q": "‏آیا در سازمان شما سیستم مشخصی برای گرداوری اطلاعات و گزارش‌گیری مستمر از بخش‌های مختلف پروژه وجود دارد؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ارتباطات", "org": false}, {"q": "‏آیا در سازمان شما سیستم متمرکزی برای دریافت، ثبت و توزیع مستندات پروژه وجود دارد؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ارتباطات", "org": false}, {"q": "آیا داده‌های پروژه برای تحلیل مدیریتی، تصمیم‌گیری یا داشبورد گروهی قابل اتکا و ساختاریافته هستند؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ارتباطات", "org": false}, {"q": "‏آیا در سازمان شما رویه یا دستورالعمل مشخصی برای مدیریت ذی‌نفعان پروژه وجود دارد؟", "lvl": 2, "lvlName": "استانداردسازی", "dom": "مدیریت ذی‌نفعان", "org": false}, {"q": "‏آیا در سازمان شما، ذی‌نفعان کلیدی پروژه و نقشی که ممکن است در پیشبرد یا اختلال در امور پروژه داشته باشند، شناسایی و مستندسازی می‌شود؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ذی‌نفعان", "org": false}, {"q": "آیا در سازمان شما برنامه تعامل با ذی‌نفعان و با تعیین جایگاه کنونی و مطلوب، در پروژه اجرا و پیگیری می‌گردد؟", "lvl": 3, "lvlName": "اندازه‌گیری", "dom": "مدیریت ذی‌نفعان", "org": false}, {"q": "‏آیا در سازمان شما رویه‌ای برای ارزیابی عملکرد مشارکت و رضایت ذی‌نفعان در پروژه وجود دارد؟", "lvl": 4, "lvlName": "کنترل", "dom": "مدیریت ذی‌نفعان", "org": false}, {"q": "‏آیا در سازمان شما نحوه مدیریت ذی‌نفعان پروژه تحلیل و به عنوان درس آموخته‌ها مورد استفاده پروژه‌های آتی قرار می‌گیرد؟", "lvl": 5, "lvlName": "بهبود مستمر", "dom": "مدیریت ذی‌نفعان", "org": false}, {"q": "آیا سازمان شما یك كمیته اجرایی دارد كه سیاست‌های مدیریت پروژه را بر اساس اهداف سازمانی تنظیم نماید.", "lvl": 6, "lvlName": "سازمانی", "dom": "تعهد نسبت به فرآیند مدیریت پروژه", "org": true}, {"q": "آیا در سازمان شما یك چارچوب واحد وجود دارد كه توسط همه متصدیان پروژه جهت تعریف، طراحی، برنامه‌ریزی، اجرا،‌ مدیریت و خاتمه تمام كارهای پروژه پذیرفته‌شده باشد و به كار ‌رود.", "lvl": 6, "lvlName": "سازمانی", "dom": "تعهد نسبت به فرآیند مدیریت پروژه", "org": true}, {"q": "آیا یك فرهنگ همگانی مدیریت پروژه در سازمان وجود دارد به صورتی ‌كه همه افراد باورها، ارزش‌ها و رفتارهای خود را با آن همسو نموده تا كارهای پروژه به شكلی اثربخش دنبال شوند.", "lvl": 6, "lvlName": "سازمانی", "dom": "تعهد نسبت به فرآیند مدیریت پروژه", "org": true}, {"q": "آیا در سازمان شما فرآیندی برای گردآوری و به اشتراک‌گذاری درس آموخته‌های پروژه‌ها وجود دارد.", "lvl": 6, "lvlName": "سازمانی", "dom": "بهبود مستمر", "org": true}, {"q": "آیا در سازمان شما «درس‌ آموخته‌ها» در دسترس هستند تا تیم‌های پروژه‌ای اشتباهات راهبردی خود را به حداقل برساند.", "lvl": 6, "lvlName": "سازمانی", "dom": "بهبود مستمر", "org": true}, {"q": "آیا در سازمان شما یك چارچوب برای سازمان‌دهی مجموعه‌ای از پروژه‌های بهبود برای دستیابی به بلوغ مدیریت پروژه موجود است.", "lvl": 6, "lvlName": "سازمانی", "dom": "بهبود مستمر", "org": true}, {"q": "آیا در سازمان شما آموزش‌هایی (مرتبط با مدیریت پروژه) در تمام ابعاد فردی، تیمی و سازمانی ارائه می‌شود.", "lvl": 6, "lvlName": "سازمانی", "dom": "بهبود مستمر", "org": true}, {"q": "آیا در سازمان شما ابزارهایی برای رتبه‌بندی پروژه‌ها بر اساس ارزشی که برای سازمان خلق می‌کنند وجود دارد", "lvl": 6, "lvlName": "سازمانی", "dom": "معیارهای موفقیت برای ادامه یا بازبینی پروژه", "org": true}, {"q": "آیا در سازمان شما ابزارهایی برای شناسایی و اولویت‌بندی پروژه‌ها وجود دارد كه شامل دو مورد زیر باشد: تعیین منابع سرمایه‌گذاری (انسانی و مالی) موردنیاز برای تکمیل پروژه‌ و تخصیص بهینه منابع سرمایه‌ای.", "lvl": 6, "lvlName": "سازمانی", "dom": "معیارهای موفقیت برای ادامه یا بازبینی پروژه", "org": true}, {"q": "آیا در سازمان شما از اتصال پروژه‌ها به راهبردهای کسب‌وکار و سازمانی اطمینان حاصل می‌شود.", "lvl": 6, "lvlName": "سازمانی", "dom": "معیارهای موفقیت برای ادامه یا بازبینی پروژه", "org": true}, {"q": "آیا در سازمان شما یك سازوکار رسمی جهت ارزیابی سطح شایستگی افراد برای نقش‌های كلیدی پروژه وجود دارد.", "lvl": 6, "lvlName": "سازمانی", "dom": "افراد و شایستگی‌ها", "org": true}, {"q": "آیا در سازمان شما كمیته‌ مدیریت پروژه‌ای وجود دارد که شامل نقش‌های لازم برای مدیریت اثربخش پروژه‌ها (مانند حامیان پروژه، مدیران طرح، مسئولین كنترل پروژه و مدیران پروژه) باشد.", "lvl": 6, "lvlName": "سازمانی", "dom": "افراد و شایستگی‌ها", "org": true}, {"q": "‏آیا سازمان شما، براي \"مدیر پروژه\"، به عنوان هدایت‌کننده مرکزی کلیه امور پروژه، اصالتی قائل هست؟", "lvl": 6, "lvlName": "سازمانی", "dom": "افراد و شایستگی‌ها", "org": true}, {"q": "آیا در سازمان شما اولویت‌بندی مصوب پروژه‌ها میان مدیران ارشد، مدیران پروژه، مدیران مالی و مشتریان مقبولیت کافی را دارد به‌گونه‌ای كه تخصیص منابع به شكلی كارآمد و اثربخش ممكن شود.", "lvl": 6, "lvlName": "سازمانی", "dom": "تخصیص منابع به پروژه‌ها", "org": true}, {"q": "آیا در سازمان شما در صورت تعلیق یا خاتمه زودتر از موعد پروژه‌ها منابع پروژه به سایر پروژه‌ها با اولویت بالا تخصیص داده می‌شود.", "lvl": 6, "lvlName": "سازمانی", "dom": "تخصیص منابع به پروژه‌ها", "org": true}, {"q": "آیا در سازمان شما رابطه متقابل میان فرآیندهای مدیریت پروژه‌ و دیگر فرآیندهای سازمانی (فرآیند کسب رضایت سهامداران، فرآیندهای نوآوری، فرآیندهای پشتیبانی و فرآیندهای ستادی) وجود دارد.", "lvl": 6, "lvlName": "سازمانی", "dom": "تخصیص منابع به پروژه‌ها", "org": true}];
+const SCALE = ["اصلاً","به‌ندرت","تا حدی","اغلب","کاملاً"];
+const LVL_ORDER = ["استانداردسازی","اندازه‌گیری","کنترل","بهبود مستمر"];
+const LVL_TITLES = {2:"استانداردسازی",3:"اندازه‌گیری",4:"کنترل",5:"بهبود مستمر"};
+const THRESHOLD = 0.75;
+const PROC_DOMS = [...new Set(BANK.filter(q=>!q.org).map(q=>q.dom))];
+const ORG_TITLE = "توانمندسازهای سازمانی";
+const PAGES = [...PROC_DOMS.map(d=>({title:d, qs:BANK.filter(q=>q.dom===d)})),
+               {title:ORG_TITLE, qs:BANK.filter(q=>q.org), grouped:true}];
+const LVL_RECS = {
+ "استانداردسازی":["تدوین و ابلاغ رویه‌های پایه (منشور پروژه، خاتمه، کنترل تغییرات، زمان‌بندی و ریسک) در قالب‌های ساده یک تا دو صفحه‌ای — استاندارد حجیم اجرا نمی‌شود.","اجرای رویه‌ها ابتدا روی دو پروژه شاخص به‌عنوان الگو، سپس تعمیم تدریجی به سایر پروژه‌ها."],
+ "اندازه‌گیری":["استقرار ثبت منظم داده‌های عملکردی (پیشرفت، هزینه، ریسک) در مخزن واحد به‌جای فایل‌های پراکنده.","تعریف حداقل شاخص‌های پایه هر پروژه و گزارش ماهانه استاندارد به مدیریت."],
+ "کنترل":["فعال‌سازی چرخه کنترل: مقایسه برنامه و واقعیت، تحلیل انحراف، و تصمیم اصلاحی مصوب در کمیته تغییرات.","یکپارچه‌سازی ابزارها — اتصال زمان‌بندی، هزینه و مالی برای تحلیل ارزش کسب‌شده."],
+ "بهبود مستمر":["استقرار چرخه درس‌آموخته: جلسه پایان پروژه، ثبت ساختاریافته، و مرور الزامی در آغاز پروژه‌های مشابه.","تحلیل روند شاخص‌ها بین پروژه‌ها برای اصلاح رویه‌ها — بهبود باید به تغییر مستند رویه منجر شود."],
+ "سازمانی":["تقویت حاکمیت سازمانی: کمیته راهبری فعال، اتصال پروژه‌ها به استراتژی، و سازوکار رسمی ارزیابی شایستگی نقش‌های کلیدی.","برنامه آموزش و فرهنگ‌سازی مدیریت پروژه در سه سطح فردی، تیمی و سازمانی."],
+};
+let org="", answers=PAGES.map(p=>p.qs.map(()=>null)), evidence=PAGES.map(p=>p.qs.map(()=>"")), evOpen=PAGES.map(p=>p.qs.map(()=>false)), cur=0;
+const fa=n=>String(n).replace(/[0-9.]/g,d=>d==="."?"٫":"۰۱۲۳۴۵۶۷۸۹"[d]);
+
+function show(id){["scr-start","scr-quiz","scr-report"].forEach(s=>document.getElementById(s).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");window.scrollTo({top:0});}
+function startAssessment(){org=document.getElementById("org").value.trim()||"سازمان بدون نام";cur=0;renderQuiz();show("scr-quiz");}
+
+function gotoPage(i){cur=i;renderQuiz();window.scrollTo({top:0});}
+function renderQuiz(){
+  const page=PAGES[cur];
+  document.getElementById("quiz-title").textContent="حوزه "+fa(cur+1)+" از "+fa(PAGES.length)+": "+page.title;
+  document.getElementById("tabs").innerHTML=PAGES.map((p,i)=>{
+    const done=answers[i].every(a=>a!==null);
+    return `<button role="tab" aria-selected="${i===cur}" class="${i===cur?'active':''} ${done?'done':''}" onclick="gotoPage(${i})">${p.title}</button>`;
+  }).join("");
+  const answered=answers.flat().filter(a=>a!==null).length,total=answers.flat().length;
+  document.getElementById("pfill").style.width=(answered/total*100)+"%";
+  document.getElementById("crumb-right").textContent=org;
+  document.getElementById("crumb-left").textContent=fa(answered)+" از "+fa(total)+" پرسش";
+  let html="",lastSub="";
+  page.qs.forEach((q,qi)=>{
+    if(page.grouped&&q.dom!==lastSub){html+=`<div class="subhead">${q.dom}</div>`;lastSub=q.dom;}
+    html+=`<div class="q"><div class="qhead"><p>${q.q}</p><span class="lvl-chip">${q.lvlName}</span></div>
+      <div class="likert" role="radiogroup" aria-label="پرسش ${qi+1}">
+      ${SCALE.map((s,si)=>`<button role="radio" aria-checked="${answers[cur][qi]===si}" class="${answers[cur][qi]===si?'sel':''}" onclick="setAns(${qi},${si})">${s}</button>`).join("")}
+      </div>
+      <button class="ev-toggle ${evidence[cur][qi]?'has-ev':''}" onclick="toggleEv(${qi})">${evOpen[cur][qi]?"بستن شواهد":(evidence[cur][qi]?"ویرایش شواهد":"+ ثبت شواهد")}</button>
+      ${evOpen[cur][qi]?`<textarea class="ev-box" placeholder="نام سند، رویه، مصوبه یا نمونه عینی که این پاسخ را پشتیبانی می‌کند..." oninput="evidence[${cur}][${qi}]=this.value">${evidence[cur][qi]}</textarea>`:""}
+      </div>`;
+  });
+  document.getElementById("questions").innerHTML=html;
+  document.getElementById("btn-prev").style.visibility=cur===0?"hidden":"visible";
+  document.getElementById("btn-next").textContent=cur===PAGES.length-1?"تولید گزارش":"حوزه بعدی";
+}
+function setAns(qi,si){answers[cur][qi]=si;renderQuiz();}
+function toggleEv(qi){evOpen[cur][qi]=!evOpen[cur][qi];renderQuiz();if(evOpen[cur][qi]){const t=document.querySelectorAll(".ev-box");}}
+function prevPage(){if(cur>0){cur--;renderQuiz();}}
+function nextPage(){
+  if(cur<PAGES.length-1){
+    if(answers[cur].some(a=>a===null)){alert("لطفاً به همه پرسش‌های این حوزه پاسخ دهید.");return;}
+    cur++;renderQuiz();window.scrollTo({top:0});
+  }else{
+    const incomplete=PAGES.map((p,i)=>answers[i].some(a=>a===null)?p.title:null).filter(Boolean);
+    if(incomplete.length){
+      alert("حوزه‌های ناتمام: "+incomplete.join("، ")+"\nبرای تولید گزارش، همه پرسش‌ها باید پاسخ داده شوند.");
+      gotoPage(PAGES.findIndex((p,i)=>answers[i].some(a=>a===null)));
+      return;
+    }
+    buildReport();
+  }
+}
+function pct(qs,anss){let s=0,n=0;qs.forEach((q,i)=>{if(anss[i]!==null){s+=anss[i];n++;}});return n?s/(4*n):0;}
+function buildReport(){
+  const flatQ=PAGES.flatMap(p=>p.qs), flatA=answers.flat();
+  const domScores=PROC_DOMS.map(d=>{const idx=flatQ.map((q,i)=>q.dom===d?i:-1).filter(i=>i>=0);return pct(idx.map(i=>flatQ[i]),idx.map(i=>flatA[i]));});
+  const lvlScores={};[2,3,4,5,6].forEach(L=>{const idx=flatQ.map((q,i)=>q.lvl===L?i:-1).filter(i=>i>=0);lvlScores[L]=pct(idx.map(i=>flatQ[i]),idx.map(i=>flatA[i]));});
+  let stage=0;for(const L of [2,3,4,5]){if(lvlScores[L]>=THRESHOLD)stage=L;else break;}
+  const nextL=stage<5?stage+1:null;
+  const allIdx=flatQ.map((q,i)=>i);
+  const overall=pct(flatQ,flatA);
+  const evFlat=evidence.flat();
+  const evCount=evFlat.filter(e=>e&&e.trim()).length;
+  document.getElementById("rep-meta").textContent=org+" — تاریخ ارزیابی: "+new Intl.DateTimeFormat("fa-IR",{dateStyle:"long"}).format(new Date());
+  document.getElementById("rep-level").textContent=fa(Math.round(overall*100));
+  document.getElementById("rep-seal-sub").textContent="درصد تحقق";
+  document.getElementById("rep-level-name").textContent=stage===0?"مرحله SMCI: پیش از استانداردسازی":"مرحله تثبیت‌شده SMCI: «"+LVL_TITLES[stage]+"»";
+  document.getElementById("rep-level-note").textContent=(nextL?("مرحله بعدی چرخه بهبود: «"+LVL_TITLES[nextL]+"» — امتیاز فعلی "+fa(Math.round(lvlScores[nextL]*100))+"٪ از آستانه ۷۵٪"):"چرخه SMCI به‌طور کامل تثبیت شده است.")+" · پشتوانه شواهد: "+fa(evCount)+" از "+fa(flatQ.length)+" پرسش";
+  document.getElementById("rep-levels").innerHTML=[2,3,4,5].map(L=>`
+    <div class="bar-row"><span class="nm">${LVL_TITLES[L]}</span>
+    <div class="bar-track"><div class="bar-fill ${lvlScores[L]<THRESHOLD?'low':''}" style="width:${lvlScores[L]*100}%"></div></div>
+    <span class="val">${fa(Math.round(lvlScores[L]*100))}٪</span></div>`).join("");
+  document.getElementById("rep-org").innerHTML=`
+    <div class="bar-row"><span class="nm">امتیاز کل توانمندسازها</span>
+    <div class="bar-track"><div class="bar-fill gold" style="width:${lvlScores[6]*100}%"></div></div>
+    <span class="val">${fa(Math.round(lvlScores[6]*100))}٪</span></div>`;
+  const sorted=PROC_DOMS.map((d,i)=>({n:d,s:domScores[i]})).sort((a,b)=>b.s-a.s);
+  document.getElementById("rep-strengths").innerHTML=sorted.slice(0,3).map(x=>`<li><b>${x.n}</b> (${fa(Math.round(x.s*100))}٪) — قابل اتکا به‌عنوان الگوی داخلی.</li>`).join("");
+  document.getElementById("rep-gaps").innerHTML=sorted.slice(-3).reverse().map(x=>`<li><b>${x.n}</b> (${fa(Math.round(x.s*100))}٪) — نیازمند مداخله در نقشه راه.</li>`).join("");
+  const focusL=nextL?LVL_TITLES[nextL]:"بهبود مستمر";
+  document.getElementById("rec-intro").textContent="منطق نقشه راه بر اساس چرخه بهبود OPM3: تثبیت مرحله بعدی SMCI («"+focusL+"») با اولویت ضعیف‌ترین حوزه‌ها — پرش از مراحل، بلوغ پایدار ایجاد نمی‌کند.";
+  const weakDoms=sorted.slice(-2).reverse().map(x=>x.n).join("، ");
+  let recs=LVL_RECS[focusL].map((r,i)=>`<div class="rec"><b>گام ${fa(i+1)} — سطح ${focusL}${i===0?'<span class="pri">اولویت ۱</span>':''}</b>${r}</div>`);
+  recs.push(`<div class="rec"><b>تمرکز حوزه‌ای</b>اجرای گام‌های بالا ابتدا در حوزه‌های «${weakDoms}» که پایین‌ترین امتیاز را دارند، سپس تعمیم به سایر حوزه‌ها.</div>`);
+  if(lvlScores[6]<THRESHOLD) recs.push(`<div class="rec"><b>توانمندسازهای سازمانی</b>${LVL_RECS["سازمانی"][0]}</div>`);
+  document.getElementById("rep-recs").innerHTML=recs.join("");
+  if(evCount>0){
+    document.getElementById("ev-card").style.display="block";
+    document.getElementById("ev-count").textContent="شواهد ثبت‌شده برای "+fa(evCount)+" پرسش — این موارد پایه بازبینی ارزیاب در مرحله اعتباربخشی هستند.";
+    let evHtml="";
+    PAGES.forEach((p,pi)=>{p.qs.forEach((q,qi)=>{const e=evidence[pi][qi];if(e&&e.trim()){
+      evHtml+=`<div class="ev-item"><b>${q.dom} — ${q.lvlName}</b>${q.q}<br><span style="color:var(--turq-deep)">شواهد: ${e.trim()}</span></div>`;}});});
+    document.getElementById("ev-list").innerHTML=evHtml;
+  }
+  show("scr-report");
+  new Chart(document.getElementById("radar"),{type:"radar",
+    data:{labels:PROC_DOMS,datasets:[{data:domScores.map(s=>Math.round(s*100)),fill:true,
+      backgroundColor:"rgba(27,127,121,.18)",borderColor:"#1B7F79",pointBackgroundColor:"#0F5C57"}]},
+    options:{scales:{r:{min:0,max:100,ticks:{stepSize:25,font:{family:"Vazirmatn"}},pointLabels:{font:{family:"Vazirmatn",size:11}}}},plugins:{legend:{display:false}}}});
+}
+</script>
+</body>
+</html>
